@@ -58,6 +58,10 @@ public class AddressNormalizer {
 		String cleaned = PARENTHESES.matcher(raw).replaceAll(" ");
 		cleaned = BEONJI.matcher(cleaned).replaceAll("$1");
 		List<String> tokens = tokenize(cleaned);
+		if (tokens.isEmpty()) {
+			// 예: "(사직동)", "," 처럼 괄호나 문장부호를 지우고 나면 남는 글자가 없는 경우
+			throw new IllegalArgumentException("주소가 비어 있습니다");
+		}
 
 		Optional<Sido> sido = resolveSido(tokens);
 		if (sido.isPresent()) {

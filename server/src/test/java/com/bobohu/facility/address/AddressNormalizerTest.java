@@ -132,8 +132,8 @@ class AddressNormalizerTest {
 
 	@ParameterizedTest
 	@NullAndEmptySource
-	@ValueSource(strings = { "   " })
-	void 빈_주소는_거부한다(String raw) {
+	@ValueSource(strings = { "   ", "(사직동)", ",", ".", " ( 신부동 ) , " })
+	void 빈_주소나_정리하면_남는_글자가_없는_주소는_거부한다(String raw) {
 		assertThatThrownBy(() -> normalizer.normalize(raw)).isInstanceOf(IllegalArgumentException.class);
 	}
 
