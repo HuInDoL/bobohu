@@ -52,6 +52,18 @@ public class AddressNormalizer {
 
 	private static final Pattern HANGUL_WORD = Pattern.compile("^[가-힣]+$");
 
+	/** 시·군·구 이름. 예: 광진구, 천안시, 횡성군 */
+	private static final Pattern SIGUNGU = Pattern.compile("^.+[시군구]$");
+
+	/** 일반구 이름. 예: 동남구 (천안시 동남구) */
+	private static final Pattern GU = Pattern.compile("^.+구$");
+
+	/**
+	 * 행정구역 단위로 끝나는 이름. 도로명의 앞부분으로 오해하지 않도록 거른다.
+	 * 예: 동작구, 합덕읍, 청수동, 종로1가("가"는 서울 종로·을지로 등의 동 이름 단위)
+	 */
+	private static final Pattern ADMINISTRATIVE_UNIT = Pattern.compile("^.+[시군구읍면동리가]$");
+
 	public NormalizedAddress normalize(String raw) {
 		validate(raw);
 
@@ -219,8 +231,7 @@ public class AddressNormalizer {
 	 */
 	private int findBuildingNumberIndex(List<String> tokens) {
 		for (int i = 1; i < tokens.size() - 1; i++) {
-			if (ROAD_NAME.matcher(tokens.get(i)).matches() && !isAdministrativeUnit(tokens.get(i))
-					&& BUILDING_NUMBER.matcher(tokens.get(i + 1)).matches()) {
+			if (ROAD_NAME.matcher(tokens.get(i)).matches() && BUILDING_NUMBER.matcher(tokens.get(i + 1)).matches()) {
 				return i + 1;
 			}
 		}
@@ -235,16 +246,16 @@ public class AddressNormalizer {
 			return null;
 		}
 		String first = tokens.get(1);
-		if (!first.matches(".+[시군구]")) {
+		if (!SIGUNGU.matcher(first).matches()) {
 			return null;
 		}
-		if (first.endsWith("시") && tokens.size() > 2 && tokens.get(2).matches(".+구")) {
+		if (first.endsWith("시") && tokens.size() > 2 && GU.matcher(tokens.get(2)).matches()) {
 			return first + " " + tokens.get(2);
 		}
 		return first;
 	}
 
 	private boolean isAdministrativeUnit(String token) {
-		return token.matches(".+[시군구읍면동리가]");
+		return ADMINISTRATIVE_UNIT.matcher(token).matches();
 	}
 }
