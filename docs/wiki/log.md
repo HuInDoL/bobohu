@@ -76,3 +76,7 @@
 ## [2026-09-27] fix | 작업 01 주소 정리 자체 점검 후 수정
 - 정리 후 빈 주소에서 NoSuchElementException이 나던 오류 수정, 정규식 사용 방식 통일, 불필요한 조건 삭제
 - 기록: work/01 implementation.md 10장
+
+## [2026-09-27] research | 작업 02 시설 CSV 가져오기: 코드 리서치
+- 브랜치: feat/02-facility-csv-import
+- 추가: docs/work/02-facility-csv-import/research.md
