@@ -80,3 +80,7 @@
 ## [2026-09-27] research | 작업 02 시설 CSV 가져오기: 코드 리서치
 - 브랜치: feat/02-facility-csv-import
 - 추가: docs/work/02-facility-csv-import/research.md
+
+## [2026-09-27] feature | 보육원 지도에 길찾기 방식 결정
+- 정보 카드의 길찾기 버튼으로 네이버 지도 앱을 연다(MVP 포함). 앱 안에서 경로를 그리지 않는다
+- 수정: features/orphanage-map.md, tech/naver-maps.md
