@@ -90,3 +90,7 @@
 
 ## [2026-10-03] plan | 작업 02 계획에 로컬 DB 볼륨 이름 추가, 운영 DB와 백업을 확인 항목으로 기록
 - 수정: work/02 plan.md, architecture.md
+
+## [2026-10-03] feature | 유형을 알 수 없는 시설은 화면에 "유형 미입력"으로 표시하기로 결정
+- DB에는 UNKNOWN 저장, 앱과 웹에서 문구로 변환
+- 수정: work/02 feedback.md, data-model.md, features/orphanage-map.md
