@@ -53,7 +53,8 @@
 - Q. Spring Boot 3에서 4로 넘어가면서 무엇이 바뀌었나요?
 
 ## 관련 트러블슈팅
-- 
+- [환경 변수로 경로를 줬는데 CSV 가져오기가 실행되지 않음](../../troubleshooting/2026-10-03-conditional-on-property-env-var.md) (`@ConditionalOnProperty`와 `@ConfigurationProperties`의 환경 변수 이름 해석 차이)
+- [웹 서버 없이 실행하면 SecurityConfig 때문에 앱이 시작되지 않음](../../troubleshooting/2026-10-03-security-config-in-non-web-mode.md)
 
 ## 참고 자료
 - [Spring Boot 4.1 System Requirements](https://docs.spring.io/spring-boot/system-requirements.html)

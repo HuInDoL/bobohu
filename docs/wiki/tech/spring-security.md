@@ -19,6 +19,7 @@
   - **기본값은 거부**: `/actuator/health`만 허용하고 나머지는 모두 `denyAll()`이다. API를 하나 만들 때마다 명시적으로 열어야 한다. 실수로 보호되지 않은 API가 생기는 것을 막는다.
   - **STATELESS**: 서버 세션을 만들지 않는다. 앱이 주 클라이언트라서 토큰 방식을 전제로 한다.
   - **CSRF, HTTP Basic, 로그인 폼 비활성화**: REST API 서버라 필요 없다. 인증 방식을 정할 때 CSRF는 다시 검토한다.
+  - **웹 애플리케이션일 때만 적용** (`@ConditionalOnWebApplication`): CSV 가져오기처럼 웹 서버 없이 실행할 때는 웹 보안 설정이 필요 없고, 있으면 시작이 실패한다. `SecurityConfigTest`가 웹 실행에서 보안이 적용되는지 확인한다.
   - **빈 `UserDetailsService` 등록**: Spring Boot가 기본 계정을 만들고 비밀번호를 로그에 출력하는 것을 막는다.
 - 인증 방식(JWT 또는 세션)과 역할별 권한은 [아키텍처의 보안 설계](../architecture.md#63-인증과-인가)에 따라 추가한다.
 
@@ -44,6 +45,7 @@
 
 ## 관련 트러블슈팅
 - [Spring Security가 기본 계정 비밀번호를 로그에 출력함](../../troubleshooting/2026-09-25-generated-password-in-log.md)
+- [웹 서버 없이 실행하면 SecurityConfig 때문에 앱이 시작되지 않음](../../troubleshooting/2026-10-03-security-config-in-non-web-mode.md)
 
 ## 참고 자료
 - [Spring Security Reference](https://docs.spring.io/spring-security/reference/)
