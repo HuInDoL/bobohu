@@ -87,3 +87,6 @@
 
 ## [2026-10-03] plan | 작업 02 시설 CSV 가져오기: 구현 계획
 - 추가: docs/work/02-facility-csv-import/plan.md
+
+## [2026-10-03] plan | 작업 02 계획에 로컬 DB 볼륨 이름 추가, 운영 DB와 백업을 확인 항목으로 기록
+- 수정: work/02 plan.md, architecture.md
