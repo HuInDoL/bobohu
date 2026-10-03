@@ -15,6 +15,7 @@ Docker는 프로그램과 실행 환경을 컨테이너라는 격리된 단위�
 - **파일**: `server/compose.yaml`, `server/.env.example`
 - **DB 이미지**: `postgres:18`로 고정한다. `latest`는 언제 버전이 바뀔지 몰라서 쓰지 않는다.
 - **비밀번호**: `compose.yaml`에 직접 적지 않고 `.env`에서 읽는다. `.env`는 `.gitignore`에 넣었고, 형식은 `.env.example`로 공유한다.
+- **데이터 저장**: 이름 있는 볼륨 `bobohu-postgres-data`에 저장한다(실제 이름은 프로젝트 폴더 이름이 붙은 `server_bobohu-postgres-data`). 이름 없는 볼륨은 `docker compose down` 후 다시 띄우면 새 빈 저장 공간에 연결되기 때문이다(2026-10-03 변경). 서버를 끄면 Spring Boot는 컨테이너를 멈추기만(`stop`) 하므로 데이터는 남는다. `docker compose down -v`는 데이터를 지운다.
 - **포트**: 내 PC에서만 접속 가능하게 `127.0.0.1`에 묶었다. 로컬에 이미 설치된 PostgreSQL(5432)과 겹치지 않게 호스트 포트를 자동 배정한다.
 
 ## 트레이드오프
