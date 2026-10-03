@@ -19,6 +19,7 @@
 | 결과 보고 (건수, 확인 대상 연번) | |
 | `.gitattributes` 설정과 원본 CSV 다시 저장 | |
 | `Facility.fromPublicData` 인자 정리 | |
+| 로컬 DB 볼륨에 이름 붙이기 (`compose.yaml`) | 운영용 DB, 백업 (아키텍처 미정 사항) |
 
 ## 3. 결정 사항 (추천안)
 | # | 결정 | 추천 | 이유 |
@@ -30,6 +31,7 @@
 | 5 | CSV 라이브러리 | **Apache Commons CSV 1.14.1** | 따옴표 안 쉼표(54행)를 표준대로 처리한다. Apache License 2.0 |
 | 6 | 다시 실행할 때 이미 있는 시설 | **건너뛴다** | 같은 파일을 다시 넣는 상황에서는 바뀔 값이 없다. 나중에 관계자가 고친 정보를 덮어쓸 위험도 없다. 주소 규칙이 바뀌어서 다시 정리해야 하면 `address_raw`로 다시 처리하는 별도 기능을 만든다 |
 | 7 | CSV 줄바꿈 보존 | **`.gitattributes`에 `*.csv -text` 추가 후 원본 CSV 다시 저장** | 저장소의 CSV가 내려받은 원본과 바이트가 다르다(해시로 확인). 테스트용 CP949 CSV도 같은 일을 겪는다 |
+| 9 | 로컬 DB 볼륨 | **이름 있는 볼륨(`bobohu-postgres-data`)으로 바꾼다** (2026-10-03 사용자 동의) | 지금은 이름 없는 볼륨이라 `docker compose down` 후 다시 띄우면 새 빈 저장 공간에 연결된다. 이름을 붙이면 컨테이너를 다시 만들어도 같은 데이터에 연결된다. 지금 데이터는 CSV로 다시 만들 수 있지만, 처음 데이터를 넣는 작업이라 함께 정리한다 |
 | 8 | `Facility.fromPublicData` | **정리된 주소(`NormalizedAddress`)와 출처 정보(`SourceReference`)를 받도록 변경** | 인자가 9개에서 5개로 준다. 주소 세 값의 순서를 헷갈릴 일이 없어진다 |
 
 ### 3.1 유형 추정 규칙
@@ -144,6 +146,7 @@ Facility.fromPublicData(name, estimatedType, addressRaw, normalizedAddress, sour
 
 ## 8. 커밋 계획 (코드는 사용자가 지시할 때)
 1. `chore: CSV 파일의 줄바꿈을 보존하도록 .gitattributes 설정`
+1-1. `chore: 로컬 PostgreSQL 데이터를 이름 있는 볼륨에 저장`
 2. `data: 원본 CSV를 내려받은 바이트 그대로 다시 저장`
 3. `build: Apache Commons CSV 1.14.1 의존성 추가`
 4. `refactor: Facility.fromPublicData가 정리된 주소와 출처 정보를 받도록 변경`
