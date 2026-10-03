@@ -17,6 +17,7 @@ LLM이 질문에 답하거나 작업을 시작할 때 가장 먼저 읽는 페�
 - [네이버 지도](tech/naver-maps.md): 지도 SDK와 Geocoding. 카카오맵, Google Maps와 비교
 - [Spring Security](tech/spring-security.md): 인증과 인가, 필터 체인, 기본값 거부 설정, CSRF를 끈 이유
 - [Flyway](tech/flyway.md): DB 마이그레이션. `ddl-auto: validate`와 역할 분담
+- [Apache Commons CSV](tech/commons-csv.md): CSV 읽기. 따옴표 안 쉼표, CP949 인코딩
 - [Docker Compose](tech/docker-compose.md): 로컬 개발용 PostgreSQL, `.env`로 비밀 정보 분리
 - [Testcontainers](tech/testcontainers.md): 실제 PostgreSQL로 통합 테스트
 - [PostgreSQL](tech/postgresql.md): DB. MVCC, pgvector, MySQL 대신 선택한 이유

@@ -94,3 +94,8 @@
 ## [2026-10-03] feature | 유형을 알 수 없는 시설은 화면에 "유형 미입력"으로 표시하기로 결정
 - DB에는 UNKNOWN 저장, 앱과 웹에서 문구로 변환
 - 수정: work/02 feedback.md, data-model.md, features/orphanage-map.md
+
+## [2026-10-03] feature | 작업 02 시설 CSV 가져오기 구현
+- 로컬 DB에 826곳 저장, 다시 실행해도 중복 없음, 테스트 121개 통과
+- 추가: work/02 implementation.md, tech/commons-csv.md, 트러블슈팅 2건
+- 수정: versions.md, architecture.md, data-sources.md, features/orphanage-map.md, tech/docker-compose.md, tech/spring-security.md, tech/spring-boot.md, troubleshooting/README.md, index.md
