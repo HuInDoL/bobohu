@@ -66,7 +66,9 @@ bobohu/
 │       │   ├── config/    # SecurityConfig, JpaConfig
 │       │   └── domain/    # BaseTimeEntity (생성, 수정 시각)
 │       └── facility/
-│           └── domain/    # Facility, FacilityType, FacilityRepository
+│           ├── domain/    # Facility, FacilityType, SourceReference, FacilityRepository
+│           ├── address/   # 주소 정리 (Sido, AddressNormalizer)
+│           └── importer/  # 보건복지부 CSV 가져오기 (Reader, 유형 추정, Importer, Runner)
 ├── android/           # Android 앱 (예정). applicationId: com.bobohu
 └── web/               # 웹 (예정)
 ```
