@@ -15,6 +15,7 @@
 | 내장 서버 | Tomcat 11.0.x (Servlet 6.1) | Spring Boot 4.1 기본값 |
 | Spring Security, Flyway, Testcontainers, PostgreSQL JDBC | Spring Boot 4.1.1이 관리 | 버전을 직접 적지 않고 Boot의 의존성 관리에 맡긴다. 서로 호환되는 조합이 보장된다 |
 | 로컬 DB, 테스트 DB 이미지 | **postgres:18** | `latest`를 쓰지 않고 고정 |
+| Apache Commons CSV | **1.14.1** | Spring Boot가 관리하지 않아 직접 적음. Java 8 이상, Apache License 2.0 |
 | PostgreSQL | **18** | 2030-11까지 지원. JDBC 드라이버 버전은 Spring Boot가 관리 |
 | pgvector | AI 기능 착수 시 확정 | PostgreSQL 18 지원 버전 사용 |
 | Spring AI | AI 기능 착수 시 확정 | Spring Boot 4.1 호환 버전 사용 |
