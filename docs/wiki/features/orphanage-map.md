@@ -6,7 +6,9 @@
 사용자가 지도에서 주변 보육원을 찾고 기본 정보를 볼 수 있게 한다. 후원 기능의 출발점이 되는 MVP 기능이다.
 
 ## 요구사항
-- [ ] 보육원 데이터(이름, 주소, 위치 좌표, 연락처 등)를 저장한다
+- [x] 보육원 데이터(이름, 주소, 시·도, 시·군·구, 추정 유형)를 저장한다 (작업 02, 2026-10-03)
+- [ ] 위치 좌표를 저장한다 (작업 03 Geocoding)
+- [ ] 연락처 등 세부 정보는 시설 관계자가 입력한다 ([시설 담당자 정보 관리](facility-management.md))
 - [ ] 지도에 보육원 위치를 마커로 표시한다
 - [ ] 마커를 누르면 보육원 정보를 아래에서 올라오는 카드로 보여준다 (우리 DB의 정보)
 - [ ] 정보 카드의 "길찾기" 버튼을 누르면 **네이버 지도 앱**이 열리고 목적지가 그 보육원으로 설정된다 (2026-09-27 결정)
@@ -32,6 +34,8 @@ _설계 후 작성. 초안:_
 ## 구현 위치
 - 테이블: `server/src/main/resources/db/migration/V1__create_facility.sql` ([데이터 모델](../data-model.md))
 - 엔티티: `server/src/main/java/com/bobohu/facility/domain/`
+- 주소 정리: `server/src/main/java/com/bobohu/facility/address/`
+- CSV 가져오기: `server/src/main/java/com/bobohu/facility/importer/` (실행 방법: `server/README.md`)
 
 ## 사용 기술
 - 서버: [Java](../tech/java.md), [Spring Boot](../tech/spring-boot.md)
