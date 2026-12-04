@@ -80,3 +80,6 @@
 ## [2026-12-04] update | 문제 정의에 한계 추가
 - 원본: raw/2026-12-04-startup-camp-limitations.md (창업캠프 메모)
 - 수정: problem-definition.md (한계 섹션: ① 현재 대안의 한계는 미작성, ② 내 해결책의 한계 3개와 현재 대응, 미정 사항 2개 추가), index.md
+
+## [2026-12-04] decision | 차별화 확정
+- 수정: problem-definition.md (차별화 섹션: 보육원의 투명한 후원을 위한 지도 기반 플랫폼), index.md
