@@ -72,3 +72,7 @@
 
 ## [2026-09-26] feature | 작업 01 주소 정리 결과 확인용 시각화 페이지
 - claude.ai 비공개 Artifact로 게시. 기록: work/01 implementation.md 9장
+
+## [2026-12-04] setup | 문제 정의 초안 작성
+- 추가: problem-definition.md (최종 목표 재단 설립, 기부 불신의 세 층, 투명성 원칙, 이해관계자, 검증할 가설)
+- 수정: overview.md (목표에 최종 목표와 문제 정의 링크), index.md
