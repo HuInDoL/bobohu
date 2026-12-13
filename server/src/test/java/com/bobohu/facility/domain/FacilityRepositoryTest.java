@@ -39,6 +39,16 @@ class FacilityRepositoryTest {
 	}
 
 	@Test
+	void 한_출처에서_이미_가져온_식별값을_한_번에_찾는다() {
+		facilityRepository.saveAndFlush(sample("MOHW_2022", "1"));
+		facilityRepository.saveAndFlush(sample("MOHW_2022", "2"));
+		facilityRepository.saveAndFlush(sample("MOHW_2023", "1"));
+
+		assertThat(facilityRepository.findSourceRefsBySource("MOHW_2022")).containsExactlyInAnyOrder("1", "2");
+		assertThat(facilityRepository.findSourceRefsBySource("OTHER")).isEmpty();
+	}
+
+	@Test
 	void 같은_출처와_출처_식별값은_두_번_저장할_수_없다() {
 		facilityRepository.saveAndFlush(sample("MOHW_2022", "3"));
 
