@@ -99,3 +99,7 @@
 - 로컬 DB에 826곳 저장, 다시 실행해도 중복 없음, 테스트 121개 통과
 - 추가: work/02 implementation.md, tech/commons-csv.md, 트러블슈팅 2건
 - 수정: versions.md, architecture.md, data-sources.md, features/orphanage-map.md, tech/docker-compose.md, tech/spring-security.md, tech/spring-boot.md, troubleshooting/README.md, index.md
+
+## [2026-12-13] tech | 네이버 Maps 약관의 결과 저장 금지 확인
+- 수정: tech/naver-maps.md (약관 제7조 ⑨, ⑪ 정리, 데이터 흐름 재검토 표시, 확인할 것 갱신, 면접 질문 추가)
+- 근거: docs/work/03-geocoding/research.md 3장
