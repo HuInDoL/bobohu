@@ -17,3 +17,10 @@ management:
     health:
       # 상세 정보(DB 상태 등)는 외부에 노출하지 않는다
       show-details: never
+
+bobohu:
+  import:
+    # 보건복지부 아동복지시설 현황 CSV 가져오기. path를 실행 옵션으로 줄 때만 실행된다 (server/README.md)
+    mohw-csv:
+      source: MOHW_2022
+      base-date: 2022-12-31
