@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.Objects;
 
 import com.bobohu.common.domain.BaseTimeEntity;
+import com.bobohu.facility.address.NormalizedAddress;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -61,26 +62,30 @@ public class Facility extends BaseTimeEntity {
 	}
 
 	private Facility(String name, FacilityType facilityType, boolean typeConfirmed, String addressRaw,
-			String address, String sido, String sigungu, String source, String sourceRef, LocalDate sourceBaseDate) {
+			NormalizedAddress address, SourceReference source) {
+		Objects.requireNonNull(address, "address");
+		Objects.requireNonNull(source, "source");
 		this.name = requireText(name, "name");
 		this.facilityType = Objects.requireNonNull(facilityType, "facilityType");
 		this.typeConfirmed = typeConfirmed;
 		this.addressRaw = requireText(addressRaw, "addressRaw");
-		this.address = requireText(address, "address");
-		this.sido = sido;
-		this.sigungu = sigungu;
-		this.source = requireText(source, "source");
-		this.sourceRef = sourceRef;
-		this.sourceBaseDate = sourceBaseDate;
+		this.address = requireText(address.address(), "address");
+		this.sido = address.sido();
+		this.sigungu = address.sigungu();
+		this.source = source.source();
+		this.sourceRef = source.ref();
+		this.sourceBaseDate = source.baseDate();
 	}
 
 	/**
 	 * 공공데이터에서 가져온 시설을 만든다. 유형은 추정값이므로 확인되지 않은 상태로 둔다.
+	 *
+	 * @param addressRaw 원본 주소. 정리 규칙이 바뀌면 다시 처리할 수 있게 보존한다
+	 * @param address    {@code AddressNormalizer}로 정리한 주소
 	 */
 	public static Facility fromPublicData(String name, FacilityType estimatedType, String addressRaw,
-			String address, String sido, String sigungu, String source, String sourceRef, LocalDate sourceBaseDate) {
-		return new Facility(name, estimatedType, false, addressRaw, address, sido, sigungu, source, sourceRef,
-				sourceBaseDate);
+			NormalizedAddress address, SourceReference source) {
+		return new Facility(name, estimatedType, false, addressRaw, address, source);
 	}
 
 	/**
