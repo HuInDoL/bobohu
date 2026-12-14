@@ -114,3 +114,8 @@
 ## [2026-12-13] tech | 네이버 Maps 약관의 결과 저장 금지 확인
 - 수정: tech/naver-maps.md (약관 제7조 ⑨, ⑪ 정리, 데이터 흐름 재검토 표시, 확인할 것 갱신, 면접 질문 추가)
 - 근거: docs/work/03-geocoding/research.md 3장
+
+## [2026-12-14] feature | 작업 03 시설 좌표 변환(SGIS) 구현
+- 로컬 DB 826곳 중 성공 811, 확인 필요 6, 결과 없음 9. 다시 실행하면 9곳만 호출. 테스트 174개 통과
+- 추가: work/03 implementation.md, tech/sgis.md, tech/proj4j.md, 트러블슈팅 2건(네이버 지도 링크 중심 어긋남, 테스트 간 토큰 공유)
+- 수정: data-model.md(좌표 상태 컬럼과 제약), architecture.md(SGIS, 좌표 변환 흐름, URL 속 비밀), versions.md(Proj4J 1.5.0, RestClient 스타터), tech/spring-boot.md(RestClient, @Retryable, .env 읽기, 짧은 트랜잭션), tech/naver-maps.md(표시만), data-sources.md, overview.md, features/orphanage-map.md, troubleshooting/README.md, index.md
