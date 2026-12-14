@@ -33,7 +33,8 @@ flowchart LR
     end
 
     subgraph External["외부 서비스"]
-        MAP["네이버 지도<br/>SDK, Geocoding"]
+        MAP["네이버 지도<br/>SDK (표시만)"]
+        SGIS["SGIS 지오코딩<br/>주소→좌표"]
         PG["결제 대행사 PG<br/>(B안, 보류)"]
         LLM["LLM API (미정)"]
     end
@@ -43,13 +44,14 @@ flowchart LR
     APP -.->|지도 표시| MAP
     API --> DB
     API --> FILE
-    API -->|주소→좌표| MAP
+    API -->|주소→좌표 (일괄, 저장)| SGIS
     API -.->|결제 승인과 검증 (보류)| PG
     API -->|검색 조건 추출, 답변 생성| LLM
 ```
 
 - 클라이언트는 **서버 API만** 호출한다. DB, 파일 저장소, LLM, 결제 비밀 키에 직접 접근하지 않는다.
 - 예외적으로 지도 표시는 클라이언트가 네이버 지도 SDK를 직접 쓴다. 이때는 공개용 Client ID만 쓴다.
+- **좌표는 SGIS에서 받아 저장하고, 네이버는 표시에만 쓴다.** 네이버 약관이 Geocoding 결과의 저장을 금지하기 때문이다 ([네이버 지도](tech/naver-maps.md), [SGIS](tech/sgis.md)).
 
 ## 3. 저장소 구조
 
@@ -63,12 +65,14 @@ bobohu/
 │   └── src/main/java/com/bobohu/
 │       ├── BobohuServerApplication.java
 │       ├── common/
-│       │   ├── config/    # SecurityConfig, JpaConfig
+│       │   ├── config/    # SecurityConfig, JpaConfig, ClockConfig
 │       │   └── domain/    # BaseTimeEntity (생성, 수정 시각)
 │       └── facility/
 │           ├── domain/    # Facility, FacilityType, SourceReference, FacilityRepository
 │           ├── address/   # 주소 정리 (Sido, AddressNormalizer)
-│           └── importer/  # 보건복지부 CSV 가져오기 (Reader, 유형 추정, Importer, Runner)
+│           ├── importer/  # 보건복지부 CSV 가져오기 (Reader, 유형 추정, Importer, Runner)
+│           └── geocoding/ # 좌표 변환 (AddressGeocoder, UtmkConverter, 일괄 Service, Runner)
+│               └── sgis/  # SGIS 인증·지오코딩 클라이언트, 성공 판단
 ├── android/           # Android 앱 (예정). applicationId: com.bobohu
 └── web/               # 웹 (예정)
 ```
@@ -94,6 +98,33 @@ bobohu/
 패키지 구조는 첫 구현을 할 때 확정한다.
 
 ## 5. 주요 흐름 (계획)
+
+### 5.0 시설 좌표 변환 (구현, 작업 03)
+관리자가 실행하는 일괄 작업이다. 사용자 요청과는 관계없다.
+
+```mermaid
+sequenceDiagram
+    participant R as Runner (run=true일 때만)
+    participant S as FacilityGeocodingService
+    participant G as SgisGeocoder / SgisClient
+    participant X as SGIS
+    participant D as DB
+    R->>S: geocode(MISSING, 100ms)
+    S->>D: 대상 조회 (PENDING, NOT_FOUND, FAILED)
+    loop 시설마다 (100ms 간격)
+        S->>G: geocode(주소)  [트랜잭션 밖]
+        G->>X: 인증 (토큰 없거나 만료 1분 전)
+        G->>X: 지오코딩 (실패 시 2번 더)
+        X-->>G: UTM-K 좌표, 도로명, 번호
+        G-->>S: 찾음(WGS84) / 확인 필요 / 없음 / 실패
+        S->>D: 시설 하나 저장 [짧은 트랜잭션]
+    end
+    S-->>R: 건수와 시설 id
+```
+
+- 연속 20곳이 실패하면 멈춘다. 키가 틀리면 바로 멈춘다.
+- 외부 서비스는 `AddressGeocoder` 인터페이스 뒤에 있어서 출처를 바꿔도 일괄 처리 코드는 그대로다.
+- 그룹홈 좌표도 저장하지만, **지도에는 대략적인 위치만** 보여준다 (작업 04에서 구현).
 
 ### 5.1 시설 정보 조회
 앱 → `GET /facilities?bounds=...` → 서버가 지도 화면 범위 안의 시설을 조회해서 응답 → 앱이 마커 표시
@@ -171,6 +202,8 @@ sequenceDiagram
 - **전송 구간**: 모든 통신에 HTTPS(TLS)를 쓴다.
 - **저장 구간**: 민감한 컬럼은 암호화한다. 암호화 키는 코드와 DB에서 분리해서 관리한다.
 - **비밀 정보 관리**: API 키, DB 비밀번호, 암호화 키는 환경 변수나 비밀 관리 서비스에 둔다. **git에 절대 올리지 않는다.** 커밋 전에 비밀 정보가 섞였는지 검사하는 도구 도입을 검토한다.
+  - 로컬에서는 `server/.env`(git 제외)를 `spring.config.import`로 읽는다. 설정 클래스의 `toString`과 예외 메시지에 값을 넣지 않는다.
+  - **URL에 비밀이 들어가는 외부 API**(SGIS 토큰): 요청 URL을 로그에 남기지 않고, HTTP 클라이언트 DEBUG 로그를 켜지 않는다.
 - **보관과 파기**: 개인정보마다 보관 기간을 정하고, 기간이 지나면 자동으로 파기한다.
 
 ### 6.5 애플리케이션 보안 (OWASP Top 10 대응)

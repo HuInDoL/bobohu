@@ -24,7 +24,7 @@ Java/Spring 서버 하나에 Android 앱과 웹이 붙는 구조다. 서버는 J
 [Android 앱: Kotlin + Compose] ──┐
                                  ├──▶ [서버: Java 25 + Spring Boot 4.1] ──▶ PostgreSQL 18
 [웹: Next.js + React (예정)]   ──┘              │
-                                                ├──▶ 네이버 지도 Geocoding API
+                                                ├──▶ SGIS 지오코딩 (주소→좌표, 저장)
                                                 └──▶ LLM API (AI 검색, 예정)
 ```
 
