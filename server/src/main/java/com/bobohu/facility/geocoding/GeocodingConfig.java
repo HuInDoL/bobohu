@@ -10,6 +10,6 @@ import org.springframework.resilience.annotation.EnableResilientMethods;
  */
 @Configuration(proxyBeanMethods = false)
 @EnableResilientMethods
-@EnableConfigurationProperties(SgisProperties.class)
+@EnableConfigurationProperties({ SgisProperties.class, FacilityGeocodingProperties.class })
 public class GeocodingConfig {
 }

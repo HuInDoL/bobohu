@@ -32,8 +32,11 @@ bobohu:
     mohw-csv:
       source: MOHW_2022
       base-date: 2022-12-31
-  # 시설 좌표 변환 (SGIS 지오코딩)
+  # 시설 좌표 변환 (SGIS 지오코딩). run을 true로 줄 때만 실행된다 (server/README.md)
   geocoding:
+    run: false
+    mode: MISSING
+    interval: 100ms
     sgis:
       base-url: https://sgisapi.mods.go.kr/OpenAPI3
       consumer-key: ${SGIS_CONSUMER_KEY:}
