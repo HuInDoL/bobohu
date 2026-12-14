@@ -76,3 +76,14 @@
 ## [2026-09-27] fix | 작업 01 주소 정리 자체 점검 후 수정
 - 정리 후 빈 주소에서 NoSuchElementException이 나던 오류 수정, 정규식 사용 방식 통일, 불필요한 조건 삭제
 - 기록: work/01 implementation.md 10장
+
+## [2026-12-04] setup | 문제 정의 초안 작성
+- 추가: problem-definition.md (최종 목표 재단 설립, 기부 불신의 세 층, 투명성 원칙, 이해관계자, 검증할 가설)
+- 수정: overview.md (목표에 최종 목표와 문제 정의 링크), index.md
+
+## [2026-12-04] update | 문제 정의에 한계 추가
+- 원본: raw/2026-12-04-startup-camp-limitations.md (창업캠프 메모)
+- 수정: problem-definition.md (한계 섹션: ① 현재 대안의 한계는 미작성, ② 내 해결책의 한계 3개와 현재 대응, 미정 사항 2개 추가), index.md
+
+## [2026-12-04] decision | 차별화 확정
+- 수정: problem-definition.md (차별화 섹션: 보육원의 투명한 후원을 위한 지도 기반 플랫폼), index.md
