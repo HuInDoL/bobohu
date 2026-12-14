@@ -2,7 +2,7 @@
 
 > 단계: 2/4 구현 계획 · 작성일: 2026-12-14 · 브랜치: `feat/03-geocoding`
 > 근거: [research.md](research.md) (특히 10장 회의 결과)
-> 다음 단계: 피드백 (`feedback.md`). 사용자가 시작하라고 할 때 진행한다.
+> 피드백 반영: 2026-12-14 ([feedback.md](feedback.md)). 다음 단계: 구현 (`implementation.md`). 사용자가 시작하라고 할 때 진행한다.
 
 ## 1. 전제 (회의에서 정함)
 - 좌표는 **SGIS 지오코딩**에서 받아 DB에 저장한다. 네이버 지도는 표시만 한다 (네이버 Geocoding 결과는 약관상 저장 불가).
@@ -33,7 +33,7 @@
 
 **확인할 것**
 1. 응답 시간 (평균, 최대)
-2. `matching` 값과 결과 개수. 완전 매칭인데 결과가 여러 개인 경우가 있는지
+2. ~~`matching` 값과 결과 개수~~ **확인함 (research 11장)**: 826곳 전체를 호출했다. 후보가 여러 개인 경우 0건. `matching`은 모두 `"0"`이라 쓸 수 없다. 평균 응답 0.066초
 3. ~~인증 토큰의 유효 시간~~ **확인함 (2026-12-14)**: 인증 성공(0.36초). 토큰은 **4시간** 유효하다. `accessTimeout`은 문서와 달리 **밀리초** 단위의 만료 시각이다(발급 시각과 14,400,000ms 차이). 만료되었을 때의 오류 코드는 아직 확인해야 한다
 4. 좌표를 WGS84로 바꿔 **네이버 지도에서 실제 건물 위에 찍히는지**, 어긋나면 몇 m인지. 확인은 네이버 지도 웹 링크로 한다(사용자가 눈으로 확인)
 5. 좌표계가 EPSG:5179인지 (원점 근처 값과 실제 위치로 판단)
@@ -91,16 +91,18 @@ Runner (bobohu.geocoding.run=true)
          ├─ AddressGeocoder.geocode(facility.address)
          │    └─ SgisGeocoder
          │        ├─ SgisClient: 토큰 없으면 인증 → geocode.json 호출
-         │        ├─ 결과 0개 → NOT_FOUND
-         │        ├─ matching=0 → NEEDS_REVIEW (좌표 저장 안 함)
-         │        └─ matching=1 → UtmkConverter로 변환 → SUCCESS
+         │        ├─ 결과 0개 (errCd -100) → NOT_FOUND
+         │        ├─ 후보 2개 이상, addr_type ≠ 6, 돌려준 도로명·건물번호가 보낸 주소와 다름 → NEEDS_REVIEW (좌표 저장 안 함)
+         │        └─ 그 외 → UtmkConverter로 변환 → SUCCESS
          ├─ 성공: facility.locate(coordinate, "SGIS", now)
          ├─ 그 외: facility.markGeocodeFailed(status, now)  (좌표를 비운다)
          └─ 시설 하나씩 저장 (트랜잭션 하나에 시설 하나)
 ```
 - **트랜잭션을 시설마다 나누는 이유**: 작업 02는 전체를 한 트랜잭션으로 묶었다. 이번에는 외부 호출이 826번 있어서, 중간에 네트워크가 끊기면 그때까지 받은 좌표를 잃지 않아야 한다. 다시 실행하면 남은 곳부터 이어서 한다.
 - `NEEDS_REVIEW`는 `MISSING` 모드에서 다시 호출하지 않는다. 같은 주소로 다시 물어도 결과가 같기 때문이다. 사람이 주소를 고친 뒤 `PENDING`으로 돌려놓는다.
-- 작업 01의 확인 대상 7곳도 일단 호출한다. SGIS가 완전 매칭하면 그대로 쓴다.
+- 작업 01의 확인 대상 7곳도 일단 호출한다. 실제 호출에서는 이 중 6곳이 위 기준으로 `NEEDS_REVIEW`가 되었다.
+- **`matching`을 쓰지 않는 이유**: 실제 응답에서 815곳 모두 `"0"`(불완전)이었다. 문서의 의미와 다르게 동작하므로 판단에 쓰지 않는다 (feedback 1-1).
+- **도로명 비교 규칙**: 공백을 빼고 비교한다. `백운로528길`처럼 `번`이 빠진 표기는 같은 도로로 본다. 실제 호출의 815곳에 이 규칙을 적용하면 성공 809, 확인 필요 6이다. 이 수치를 통합 테스트의 기대값으로 삼지는 않고(외부 데이터가 바뀔 수 있음), 단위 테스트에 두 표기 사례를 넣는다.
 
 ### 4.4 외부 호출의 안전장치
 | 항목 | 방법 |
@@ -136,7 +138,7 @@ BOBOHU_GEOCODING_RUN=true SPRING_MAIN_WEBAPPLICATIONTYPE=none ./gradlew bootRun
 | `UtmkConverterTest` | UTM-K 원점 `(1000000, 2000000)` → 위도 38, 경도 127.5. 0단계에서 확인한 실제 시설 좌표. 범위를 벗어난 값은 예외 |
 | `CoordinateTest`, `FacilityTest` | 좌표 범위, 성공하면 좌표·출처·시각이 채워짐, 실패하면 좌표가 비워짐 |
 | `SgisClientTest` (`@RestClientTest` + `MockRestServiceServer`) | 인증 후 지오코딩, 토큰 재사용, 만료 시 한 번 다시 인증, 문자열 `"null"` 처리, 5xx 재시도, 4xx는 재시도 안 함. 응답 예시는 0단계의 실제 응답 형식을 본떠 `src/test/resources`에 둔다 |
-| `SgisGeocoderTest` | 완전 매칭 → 찾음, 불완전 → 확인 필요, 0개 → 없음 |
+| `SgisGeocoderTest` | 건물 단위이고 도로명·번호 일치 → 찾음. 번호 다름, `addr_type` 2, 후보 2개 → 확인 필요. `errCd -100` → 없음. 표기만 다른 도로명(`528길`/`528번길`, `1순환로 296번길`/`1순환로296번길`) → 찾음 |
 | `FacilityGeocodingServiceTest` (PostgreSQL 18, 가짜 `AddressGeocoder`) | 상태 전이, `MISSING`은 성공과 확인 필요를 건너뜀, `ALL`은 전체, 한 곳 실패해도 나머지는 저장됨, 연속 실패 시 중단 |
 | `FacilityRepositoryTest` | `V2` 제약: 성공인데 좌표 없음, 좌표 한쪽만 있음을 DB가 거부 |
 | 실제 실행 | 826곳 처리 후 상태별 건수, 다시 실행하면 호출 수가 줄어드는지, 성공한 곳 몇 곳을 네이버 지도에서 확인 |
@@ -167,7 +169,7 @@ BOBOHU_GEOCODING_RUN=true SPRING_MAIN_WEBAPPLICATIONTYPE=none ./gradlew bootRun
 8. `feat: 설정했을 때 좌표 변환을 실행하는 Runner와 .env 읽기 추가`
 9. `docs: 서버 README와 .env.example에 좌표 변환 실행 방법 추가`
 
-## 9. 피드백 받고 싶은 것
+## 9. 피드백 받고 싶은 것 (답변은 [feedback.md](feedback.md))
 1. **완전 매칭인데 결과가 여러 개**일 때: 첫 번째를 쓸지, `NEEDS_REVIEW`로 둘지. 추천은 `NEEDS_REVIEW`(엉뚱한 위치보다 빈 위치가 낫다). 0단계에서 실제로 생기는지 먼저 본다
 2. **연속 실패 중단 기준** 20곳이 적당한지
 3. 키를 `.env`에서 읽는 방식(4.5)이 괜찮은지. 대안은 실행할 때 환경 변수로 넘기는 것(작업 02와 같은 방식)
