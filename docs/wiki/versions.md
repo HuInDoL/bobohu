@@ -16,6 +16,8 @@
 | Spring Security, Flyway, Testcontainers, PostgreSQL JDBC | Spring Boot 4.1.1이 관리 | 버전을 직접 적지 않고 Boot의 의존성 관리에 맡긴다. 서로 호환되는 조합이 보장된다 |
 | 로컬 DB, 테스트 DB 이미지 | **postgres:18** | `latest`를 쓰지 않고 고정 |
 | Apache Commons CSV | **1.14.1** | Spring Boot가 관리하지 않아 직접 적음. Java 8 이상, Apache License 2.0 |
+| Proj4J | **1.5.0** (`proj4j` 코어만) | Spring Boot가 관리하지 않아 직접 적음. Java 8 이상, Apache License 2.0, 런타임 의존성 없음. `proj4j-epsg` 모듈(EPSG 이용약관)은 넣지 않음 |
+| RestClient 스타터 | Spring Boot 4.1.1이 관리 | `spring-boot-starter-restclient`, 테스트용 `spring-boot-starter-restclient-test` |
 | PostgreSQL | **18** | 2030-11까지 지원. JDBC 드라이버 버전은 Spring Boot가 관리 |
 | pgvector | AI 기능 착수 시 확정 | PostgreSQL 18 지원 버전 사용 |
 | Spring AI | AI 기능 착수 시 확정 | Spring Boot 4.1 호환 버전 사용 |
@@ -71,6 +73,11 @@
 - 2025년 9월에 나와 1년 동안 검증된 최신 메이저 버전이다. 지원 기간은 2030-11까지다.
 - Java 25와 같은 기준이다. **충분히 검증된 최신 버전**을 고른다.
 - 왜 MySQL이 아닌지는 [PostgreSQL 페이지](tech/postgresql.md#대안-기술)를 참고한다.
+
+### Proj4J 1.5.0
+- 이 프로젝트에서 쓰는 시점(2026-12)의 최신 버전이다 (Maven Central에서 확인).
+- 코어 모듈만 쓴다. 좌표계는 PROJ 문자열로 직접 정의하므로 EPSG 데이터베이스 모듈이 필요 없고, 그 모듈은 라이선스가 따로라 넣지 않는다.
+- 선택 이유와 대안은 [Proj4J](tech/proj4j.md)를 참고한다.
 
 ### Gradle 9.8 (Maven 대신)
 - Android도 Gradle을 쓰므로 서버와 앱의 빌드 도구를 하나로 통일할 수 있다.

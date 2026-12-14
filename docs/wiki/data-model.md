@@ -18,8 +18,11 @@
 | `address` | `VARCHAR(300)` | X | 정리한 주소 (Geocoding과 화면 표시에 사용). 시·도 공식 이름으로 시작하고 **건물번호까지만** 담는다. 동·호·층은 담지 않는다. 예: `서울특별시 중랑구 용마산로 271` |
 | `sido` | `VARCHAR(20)` | O | 시·도 공식 이름 (예: 서울특별시, 강원특별자치도). 주소에서 알아내지 못하면 NULL |
 | `sigungu` | `VARCHAR(30)` | O | 시·군·구 (예: 광진구). 일반구가 있는 시는 `천안시 동남구`처럼 함께 담는다. 세종특별자치시는 NULL |
-| `latitude` | `DOUBLE PRECISION` | O | 위도. Geocoding 전에는 NULL |
-| `longitude` | `DOUBLE PRECISION` | O | 경도. Geocoding 전에는 NULL |
+| `latitude` | `DOUBLE PRECISION` | O | 위도(WGS84). `geocode_status`가 `SUCCESS`일 때만 값이 있다 |
+| `longitude` | `DOUBLE PRECISION` | O | 경도(WGS84). 위도와 함께 있거나 함께 없다 |
+| `geocode_status` | `VARCHAR(20)` | X | 좌표 변환 상태 (아래 표). 기본값 `PENDING` (V2) |
+| `coordinate_source` | `VARCHAR(20)` | O | 좌표 출처 (예: `SGIS`). 좌표가 있을 때만 값이 있다 (V2) |
+| `geocoded_at` | `TIMESTAMPTZ` | O | 마지막으로 좌표 변환을 시도한 시각. 실패해도 기록한다 (V2) |
 | `source` | `VARCHAR(30)` | X | 데이터 출처 (예: `MOHW_2022`, `MANAGER`) |
 | `source_ref` | `VARCHAR(50)` | O | 출처 안에서의 식별값 (예: CSV 연번) |
 | `source_base_date` | `DATE` | O | 출처 데이터의 기준일 (예: 2022-12-31) |
@@ -28,6 +31,19 @@
 
 **제약 조건**
 - `UNIQUE (source, source_ref)`: 같은 CSV를 여러 번 가져와도 같은 시설이 두 번 들어가지 않게 한다(멱등성).
+- `ck_facility_geocode_status`: 상태는 아래 표의 값만 쓸 수 있다.
+- `ck_facility_coordinate_pair`: 위도와 경도는 함께 있거나 함께 없다.
+- `ck_facility_geocode_success`: **`SUCCESS`이면 좌표가 있고, 좌표가 있으면 `SUCCESS`다.**
+- `ck_facility_coordinate_source`: 좌표가 있으면 출처도 있다.
+
+### geocode_status 값
+| 값 | 의미 | 다시 실행(`MISSING`)하면 |
+|---|---|---|
+| `PENDING` | 아직 변환하지 않음 | 호출한다 |
+| `SUCCESS` | 좌표를 받음 | 건너뛴다 |
+| `NEEDS_REVIEW` | 결과는 있지만 믿기 어렵다 (도로명·번호가 다름, 건물 단위가 아님 등). 좌표를 저장하지 않는다 | 건너뛴다. 사람이 주소를 고친 뒤 `PENDING`으로 돌린다 |
+| `NOT_FOUND` | 결과가 없음 | 호출한다 |
+| `FAILED` | 네트워크 오류 등 일시적 실패 | 호출한다 |
 
 ### facility_type 값
 | 값 | 의미 |
@@ -47,3 +63,7 @@ DB에는 문자열로 저장한다. Java enum의 순서(숫자)로 저장하면,
 - **원본 주소를 따로 보존하는 이유**: 주소 정리 규칙은 계속 고쳐질 것이다. 원본이 남아 있어야 규칙을 고친 뒤 다시 처리할 수 있다.
 - **시간은 `TIMESTAMPTZ`**: 시간대 정보와 함께 저장해서, 서버가 어느 지역에서 돌든 같은 시각을 가리키게 한다. Java에서는 `Instant`로 다룬다.
 - **식별자는 DB가 만든 번호(IDENTITY)**: 시설명과 주소는 겹치거나 바뀔 수 있어서 식별자로 쓸 수 없다.
+- **좌표 상태를 따로 둔 이유** (V2): 좌표가 NULL인 것만으로는 "아직 안 해 봄"과 "해 봤는데 없음", "믿기 어려워서 안 넣음"을 구분할 수 없다. 상태가 있어야 다시 실행할 때 필요한 곳만 부르고, 사람이 볼 곳을 골라낼 수 있다.
+- **확인 필요인 곳은 좌표를 비워 두는 이유**: 틀린 좌표가 지도에 찍히면 사용자가 엉뚱한 곳으로 찾아간다. 없는 편이 낫다고 판단했다 (작업 03 회의, 2026-12-14).
+- **상태와 좌표의 관계를 DB 제약으로도 막은 이유**: 엔티티 메서드(`locate`, `markGeocodeFailed`)가 이미 지키지만, SQL로 직접 고치거나 나중에 다른 코드가 생겨도 "성공인데 좌표 없음" 같은 상태가 생기지 않게 한다.
+- **좌표 출처를 저장하는 이유**: 출처를 바꾸거나(예: 네이버 사전 동의) 담당자가 직접 위치를 고치면, 어떤 좌표가 어디서 왔는지 알아야 다시 처리할 대상을 고를 수 있다. 출처 표시 의무(공공누리 제1유형)를 지킬 때도 필요하다.

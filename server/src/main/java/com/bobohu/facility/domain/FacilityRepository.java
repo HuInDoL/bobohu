@@ -1,5 +1,7 @@
 package com.bobohu.facility.domain;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -16,4 +18,11 @@ public interface FacilityRepository extends JpaRepository<Facility, Long> {
 	 */
 	@Query("select f.sourceRef from Facility f where f.source = :source and f.sourceRef is not null")
 	Set<String> findSourceRefsBySource(String source);
+
+	/**
+	 * 좌표 변환 대상. 처리 순서를 일정하게 하려고 id 순으로 가져온다.
+	 */
+	List<Facility> findByGeocodeStatusInOrderById(Collection<GeocodeStatus> statuses);
+
+	List<Facility> findAllByOrderById();
 }

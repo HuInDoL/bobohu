@@ -1,5 +1,6 @@
 package com.bobohu.facility.domain;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Objects;
 
@@ -49,6 +50,17 @@ public class Facility extends BaseTimeEntity {
 
 	private Double longitude;
 
+	@Enumerated(EnumType.STRING)
+	@Column(nullable = false, length = 20)
+	private GeocodeStatus geocodeStatus = GeocodeStatus.PENDING;
+
+	/** 좌표를 받은 곳. 예: SGIS. 좌표가 없으면 null */
+	@Column(length = 20)
+	private String coordinateSource;
+
+	/** 마지막으로 좌표 변환을 시도한 시각 */
+	private Instant geocodedAt;
+
 	@Column(nullable = false, length = 30)
 	private String source;
 
@@ -89,14 +101,34 @@ public class Facility extends BaseTimeEntity {
 	}
 
 	/**
-	 * Geocoding 결과로 좌표를 기록한다.
+	 * 좌표 변환에 성공한 결과를 기록한다.
+	 *
+	 * @param source 좌표를 받은 곳. 예: SGIS
+	 * @param at     변환한 시각
 	 */
-	public void locate(double latitude, double longitude) {
-		if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
-			throw new IllegalArgumentException("좌표 범위를 벗어났습니다: " + latitude + ", " + longitude);
+	public void locate(Coordinate coordinate, String source, Instant at) {
+		Objects.requireNonNull(coordinate, "coordinate");
+		this.latitude = coordinate.latitude();
+		this.longitude = coordinate.longitude();
+		this.coordinateSource = requireText(source, "source");
+		this.geocodeStatus = GeocodeStatus.SUCCESS;
+		this.geocodedAt = Objects.requireNonNull(at, "at");
+	}
+
+	/**
+	 * 좌표를 받지 못한 결과를 기록한다. 틀린 위치를 보여주지 않도록 좌표를 비운다.
+	 *
+	 * @param status NEEDS_REVIEW, NOT_FOUND, FAILED 중 하나
+	 */
+	public void markGeocodeFailed(GeocodeStatus status, Instant at) {
+		if (status == GeocodeStatus.SUCCESS || status == GeocodeStatus.PENDING) {
+			throw new IllegalArgumentException("실패 상태가 아닙니다: " + status);
 		}
-		this.latitude = latitude;
-		this.longitude = longitude;
+		this.latitude = null;
+		this.longitude = null;
+		this.coordinateSource = null;
+		this.geocodeStatus = status;
+		this.geocodedAt = Objects.requireNonNull(at, "at");
 	}
 
 	private static String requireText(String value, String field) {
@@ -144,6 +176,18 @@ public class Facility extends BaseTimeEntity {
 
 	public Double getLongitude() {
 		return longitude;
+	}
+
+	public GeocodeStatus getGeocodeStatus() {
+		return geocodeStatus;
+	}
+
+	public String getCoordinateSource() {
+		return coordinateSource;
+	}
+
+	public Instant getGeocodedAt() {
+		return geocodedAt;
 	}
 
 	public String getSource() {
