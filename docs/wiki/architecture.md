@@ -66,7 +66,9 @@ bobohu/
 │       │   ├── config/    # SecurityConfig, JpaConfig
 │       │   └── domain/    # BaseTimeEntity (생성, 수정 시각)
 │       └── facility/
-│           └── domain/    # Facility, FacilityType, FacilityRepository
+│           ├── domain/    # Facility, FacilityType, SourceReference, FacilityRepository
+│           ├── address/   # 주소 정리 (Sido, AddressNormalizer)
+│           └── importer/  # 보건복지부 CSV 가져오기 (Reader, 유형 추정, Importer, Runner)
 ├── android/           # Android 앱 (예정). applicationId: com.bobohu
 └── web/               # 웹 (예정)
 ```
@@ -208,3 +210,4 @@ sequenceDiagram
 - [ ] 개인정보 항목별 보관 기간
 - [ ] 개인정보 처리방침과 이용약관
 - [ ] 배포 환경
+- [ ] **운영용 DB와 백업**: 로컬 개발 DB(Docker 볼륨)는 PC 안에만 있고, `docker compose down -v`나 Docker Desktop 초기화로 지워질 수 있다. 시설 관계자가 입력한 정보와 후원 기록은 다시 만들 수 없으므로, 그런 데이터가 생기기 전에 운영용 DB(관리형 DB 등)와 정기 백업(`pg_dump` 등)을 정한다 (2026-10-03 사용자 요청으로 기록)

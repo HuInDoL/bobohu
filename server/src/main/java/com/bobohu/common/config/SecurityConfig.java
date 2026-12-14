@@ -1,5 +1,6 @@
 package com.bobohu.common.config;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -12,8 +13,12 @@ import org.springframework.security.web.SecurityFilterChain;
  * 보안 기본 설정.
  * 명시적으로 허용한 경로 외에는 모두 거부한다(기본값은 거부).
  * 인증 방식이 정해지면 경로별 권한을 여기에 추가한다.
+ *
+ * <p>웹 서버로 실행할 때만 적용한다. CSV 가져오기처럼 웹 서버 없이 실행하면
+ * 웹 보안 설정에 필요한 {@code HttpSecurity}가 없어서 시작이 실패하기 때문이다.
  */
 @Configuration
+@ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
 public class SecurityConfig {
 
 	@Bean

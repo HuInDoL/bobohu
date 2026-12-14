@@ -22,3 +22,19 @@ cp .env.example .env   # 비밀번호를 원하는 값으로 바꿉니다. .env�
 ```bash
 ./gradlew test         # Testcontainers가 PostgreSQL 18 컨테이너를 띄워서 테스트합니다
 ```
+
+## 보건복지부 시설 CSV 가져오기
+`docs/raw/`의 아동복지시설 현황 CSV를 로컬 DB에 넣습니다. 웹 서버 없이 실행되고, 끝나면 앱이 종료됩니다.
+같은 파일을 다시 실행하면 이미 있는 시설은 건너뜁니다.
+
+```bash
+cd server
+BOBOHU_IMPORT_MOHWCSV_PATH="../docs/raw/보건복지부_아동복지시설 현황_20221231.csv" \
+SPRING_MAIN_WEBAPPLICATIONTYPE=none \
+./gradlew bootRun
+```
+
+- 다른 연도 파일이면 출처와 기준일도 바꿉니다: `BOBOHU_IMPORT_MOHWCSV_SOURCE=MOHW_2023`, `BOBOHU_IMPORT_MOHWCSV_BASEDATE=2023-12-31`
+- 결과는 로그에 건수와 연번으로 나옵니다 (`FacilityCsvImportRunner`). 주소 원문은 로그에 남기지 않습니다.
+- Windows 콘솔에서는 한글 로그가 CP949로 출력됩니다. 파일로 저장한 로그를 볼 때는 CP949로 여세요.
+- 로컬 DB 데이터는 Docker 볼륨 `server_bobohu-postgres-data`에 저장됩니다. `docker compose down -v`를 하면 지워집니다.

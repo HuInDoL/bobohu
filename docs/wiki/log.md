@@ -77,6 +77,29 @@
 - 정리 후 빈 주소에서 NoSuchElementException이 나던 오류 수정, 정규식 사용 방식 통일, 불필요한 조건 삭제
 - 기록: work/01 implementation.md 10장
 
+## [2026-09-27] research | 작업 02 시설 CSV 가져오기: 코드 리서치
+- 브랜치: feat/02-facility-csv-import
+- 추가: docs/work/02-facility-csv-import/research.md
+
+## [2026-09-27] feature | 보육원 지도에 길찾기 방식 결정
+- 정보 카드의 길찾기 버튼으로 네이버 지도 앱을 연다(MVP 포함). 앱 안에서 경로를 그리지 않는다
+- 수정: features/orphanage-map.md, tech/naver-maps.md
+
+## [2026-10-03] plan | 작업 02 시설 CSV 가져오기: 구현 계획
+- 추가: docs/work/02-facility-csv-import/plan.md
+
+## [2026-10-03] plan | 작업 02 계획에 로컬 DB 볼륨 이름 추가, 운영 DB와 백업을 확인 항목으로 기록
+- 수정: work/02 plan.md, architecture.md
+
+## [2026-10-03] feature | 유형을 알 수 없는 시설은 화면에 "유형 미입력"으로 표시하기로 결정
+- DB에는 UNKNOWN 저장, 앱과 웹에서 문구로 변환
+- 수정: work/02 feedback.md, data-model.md, features/orphanage-map.md
+
+## [2026-10-03] feature | 작업 02 시설 CSV 가져오기 구현
+- 로컬 DB에 826곳 저장, 다시 실행해도 중복 없음, 테스트 121개 통과
+- 추가: work/02 implementation.md, tech/commons-csv.md, 트러블슈팅 2건
+- 수정: versions.md, architecture.md, data-sources.md, features/orphanage-map.md, tech/docker-compose.md, tech/spring-security.md, tech/spring-boot.md, troubleshooting/README.md, index.md
+
 ## [2026-12-04] setup | 문제 정의 초안 작성
 - 추가: problem-definition.md (최종 목표 재단 설립, 기부 불신의 세 층, 투명성 원칙, 이해관계자, 검증할 가설)
 - 수정: overview.md (목표에 최종 목표와 문제 정의 링크), index.md
