@@ -27,6 +27,17 @@
   - `spring.jpa.hibernate.ddl-auto: validate`: 스키마는 [Flyway](flyway.md)로만 바꾸고, JPA는 검증만 한다.
   - `spring.jpa.open-in-view: false`: 기본값(true)이면 HTTP 요청이 끝날 때까지 DB 커넥션을 붙잡고 있다. 트래픽이 몰리면 커넥션이 모자랄 수 있다. 지연 로딩은 서비스 계층의 트랜잭션 안에서 끝낸다.
   - Actuator는 `health`만 공개하고, 상세 정보는 숨긴다.
+- **외부 API 호출: `RestClient`** (작업 03, [SGIS](sgis.md))
+  - Boot 4에서는 `spring-boot-starter-restclient`를 따로 넣어야 한다. 테스트는 `spring-boot-starter-restclient-test`의 `@RestClientTest`와 `MockRestServiceServer`(가짜 서버)를 쓴다.
+  - 타임아웃은 속성 `spring.http.clients.connect-timeout`, `spring.http.clients.read-timeout`으로 준다(4.1.1 설정 메타데이터에서 확인). 코드에서 요청 팩토리를 직접 만들면 테스트의 가짜 서버가 끼어들 수 없다.
+  - 동기 호출이라 `WebClient`(리액티브)보다 코드가 단순하다. 일괄 처리가 순서대로 부르는 구조라 리액티브가 필요 없다.
+- **재시도: Spring Framework 7 코어의 `@Retryable`** (작업 03)
+  - 예전에는 별도 라이브러리(Spring Retry)가 필요했지만, Framework 7부터 코어에 들어왔다. `@EnableResilientMethods`로 켠다.
+  - **`maxRetries`는 첫 호출을 빼고 다시 시도하는 횟수**다. `maxRetries = 2`면 최대 3번 부른다.
+  - `includes`로 다시 시도할 예외를 고른다. 네트워크 오류(`ResourceAccessException`)와 5xx만 다시 시도하고, 4xx는 다시 불러도 같은 결과라 바로 실패시킨다.
+  - AOP 프록시로 동작하므로 **같은 클래스 안에서 부르면 적용되지 않는다**(`@Transactional`과 같다). 그래서 재시도는 `SgisClient`에, 판단은 `SgisGeocoder`에 두었다.
+- **`.env` 읽기**: `spring.config.import: optional:file:.env[.properties]`로 `server/.env`를 속성 파일로 읽는다. Boot 4.1.1에서 동작을 확인했다(2026-12-14). 운영 환경에서는 파일 대신 환경 변수나 비밀 관리 서비스를 쓴다.
+- **트랜잭션을 짧게**: 외부 API를 수백 번 부르는 일괄 처리는 `TransactionTemplate`으로 시설 하나씩 저장하고, 외부 호출은 트랜잭션 밖에서 한다. 하나의 `@Transactional`로 묶으면 중간에 실패했을 때 전부 롤백되고, 응답을 기다리는 동안 DB 커넥션을 붙잡는다.
 - **Lombok을 쓰지 않는다**: Java의 `record`로 DTO를 간결하게 만들 수 있다. 컴파일 과정에 끼어드는 라이브러리 없이 순수 Java로 작성해서 코드가 실제로 무엇을 하는지 드러나게 한다.
 
 ## 트레이드오프
@@ -55,7 +66,9 @@
 ## 관련 트러블슈팅
 - [환경 변수로 경로를 줬는데 CSV 가져오기가 실행되지 않음](../../troubleshooting/2026-10-03-conditional-on-property-env-var.md) (`@ConditionalOnProperty`와 `@ConfigurationProperties`의 환경 변수 이름 해석 차이)
 - [웹 서버 없이 실행하면 SecurityConfig 때문에 앱이 시작되지 않음](../../troubleshooting/2026-10-03-security-config-in-non-web-mode.md)
+- [가짜 서버 테스트가 다른 테스트의 토큰 때문에 실패함](../../troubleshooting/2026-12-14-cached-token-across-tests.md) (테스트 컨텍스트 재사용과 상태를 가진 빈)
 
 ## 참고 자료
 - [Spring Boot 4.1 System Requirements](https://docs.spring.io/spring-boot/system-requirements.html)
+- [Spring Framework: Resilience Features (`@Retryable`)](https://docs.spring.io/spring-framework/reference/core/resilience.html)
 - [Spring Boot 지원 기간 (endoflife.date)](https://endoflife.date/spring-boot)
