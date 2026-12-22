@@ -138,3 +138,7 @@
 
 ## [2026-12-22] plan | 작업 04 지도용 시설 조회 API: 구현 계획
 - 추가: docs/work/04-facility-map-api/plan.md (공개 범위 규칙, 시·군·구 대표 지점, GET /api/facilities/map, 보안 테스트)
+
+## [2026-12-22] plan | 작업 04 피드백: 대략적인 시설의 이름 공개, 메인 콘텐츠 방향
+- 추가: docs/work/04-facility-map-api/feedback.md
+- 수정: docs/work/04-facility-map-api/plan.md (areas에 시설 목록, 보안 테스트 대상, 유형 미입력 보육원 문제)
