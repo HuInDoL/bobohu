@@ -52,6 +52,27 @@ final class SgisResponses {
 			@JsonProperty("road_nm_sub_no") String subNo) {
 	}
 
+	/**
+	 * 행정구역 단계 조회 응답. 오류일 때 {@code result}가 없을 수 있다.
+	 */
+	record Stage(int errCd, String errMsg, List<StageItem> result) {
+
+		List<StageItem> items() {
+			return result == null ? List.of() : result;
+		}
+	}
+
+	/**
+	 * @param cd       행정구역 코드. 시·도 2자리, 시·군·구 5자리
+	 * @param addrName 이 단계의 이름. 예: 송파구
+	 * @param fullAddr 시·도부터의 전체 이름. 예: 서울특별시 송파구
+	 * @param x        UTM-K X. 문서에는 "X좌표"라고만 되어 있고 대표 지점인지는 적혀 있지 않다 (확인 필요)
+	 * @param y        UTM-K Y
+	 */
+	record StageItem(String cd, @JsonProperty("addr_name") String addrName, @JsonProperty("full_addr") String fullAddr,
+			@JsonProperty("x_coor") String x, @JsonProperty("y_coor") String y) {
+	}
+
 	/** SGIS가 빈 값을 문자열 "null"로 주는 것을 실제 null로 바꾼다. */
 	static String value(String raw) {
 		return (raw == null || raw.isBlank() || "null".equals(raw)) ? null : raw;

@@ -96,7 +96,7 @@ public class SgisGeocoder implements AddressGeocoder {
 		}
 	}
 
-	private static boolean inKorea(Coordinate coordinate) {
+	static boolean inKorea(Coordinate coordinate) {
 		return coordinate.latitude() >= MIN_LATITUDE && coordinate.latitude() <= MAX_LATITUDE
 				&& coordinate.longitude() >= MIN_LONGITUDE && coordinate.longitude() <= MAX_LONGITUDE;
 	}
