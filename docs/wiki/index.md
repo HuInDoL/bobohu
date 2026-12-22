@@ -31,6 +31,7 @@ LLM이 질문에 답하거나 작업을 시작할 때 가장 먼저 읽는 페�
 - [보육원 지도](features/orphanage-map.md): 지도에 보육원 위치와 정보를 표시하는 MVP 기능 (데이터와 좌표 저장 완료, 화면은 계획 중)
 - [시설 담당자 정보 관리](features/facility-management.md): 담당자 인증과 세부 정보 입력, 아동 개인정보 원칙 (예정)
 - [후원](features/donation.md): 법적 검토, 직접 연결 방식, 후원 및 사용 내역 원장 기록 (예정)
+- [꿈 지원](features/dream-support.md): 아동의 꿈 지원 요청(아동 개인정보 없이 시설이 등록), 자립준비청년 꿈 지원, 후원자와의 단계별 교류 (예정)
 - [AI 보육원 검색](features/ai-search.md): 자연어 질문 → 답변 + 보육원 목록. Function Calling → RAG 단계적 도입 (예정)
 
 ## 트러블슈팅

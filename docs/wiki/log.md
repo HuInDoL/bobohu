@@ -124,3 +124,9 @@
 - 참여 방식: 금전 후원, 물품 지원, 자원봉사. 시설에 연락 → 시설이 수락 → 수락된 사람에게만 주소 전달
 - 정확한 위치는 보육원, 자립지원시설만. 그룹홈, 일시보호, 유형 미입력은 시·군·구 단위로 묶어 표시
 - 수정: problem-definition.md, features/orphanage-map.md, features/facility-management.md, index.md
+
+## [2026-12-22] feature | 꿈 지원 기능 방향 결정
+- 아동은 인적사항 대신 시설이 "꿈 지원 요청"을 등록. 사적인 연락 통로는 만들지 않고 시설을 거치는 단계별 교류만 연다
+- 자립준비청년은 본인 동의로 직접 등록
+- 추가: features/dream-support.md
+- 수정: problem-definition.md(참여 방식), overview.md(로드맵 5단계), index.md

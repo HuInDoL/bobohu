@@ -55,6 +55,7 @@ Java/Spring 서버 하나에 Android 앱과 웹이 붙는 구조다. 서버는 J
 | 2 | 웹 (Next.js) | 예정 |
 | 3 | [AI 보육원 검색](features/ai-search.md): Function Calling → RAG | 예정 |
 | 4 | [후원](features/donation.md): 직접 연결, 후원 및 사용 내역 기록 (플랫폼 결제는 법률 검토 후) | 예정 |
+| 5 | [꿈 지원](features/dream-support.md): 아동 꿈 지원 요청(시설 등록), 자립준비청년 꿈 지원, 단계별 교류 (법률 검토 후) | 예정 |
 | 이후 | 점진적으로 고도화 | 미정 |
 
 ## 미정 사항
