@@ -9,6 +9,10 @@ spring:
       # 외부 API(SGIS) 호출이 멈춰 있지 않게 한다
       connect-timeout: 3s
       read-timeout: 5s
+  mvc:
+    # 오류 응답을 표준 형식(RFC 9457, application/problem+json)으로 준다
+    problemdetails:
+      enabled: true
   jpa:
     # 스키마는 Flyway 마이그레이션으로만 바꾼다. JPA는 엔티티와 스키마가 맞는지 검증만 한다
     hibernate:
@@ -32,6 +36,9 @@ bobohu:
     mohw-csv:
       source: MOHW_2022
       base-date: 2022-12-31
+  # 행정구역 대표 지점 불러오기 (SGIS 행정구역 단계 조회). run을 true로 줄 때만 실행된다 (server/README.md)
+  area-center:
+    run: false
   # 시설 좌표 변환 (SGIS 지오코딩). run을 true로 줄 때만 실행된다 (server/README.md)
   geocoding:
     run: false
