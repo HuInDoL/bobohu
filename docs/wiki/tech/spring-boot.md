@@ -38,6 +38,9 @@
   - AOP 프록시로 동작하므로 **같은 클래스 안에서 부르면 적용되지 않는다**(`@Transactional`과 같다). 그래서 재시도는 `SgisClient`에, 판단은 `SgisGeocoder`에 두었다.
 - **`.env` 읽기**: `spring.config.import: optional:file:.env[.properties]`로 `server/.env`를 속성 파일로 읽는다. Boot 4.1.1에서 동작을 확인했다(2026-12-14). 운영 환경에서는 파일 대신 환경 변수나 비밀 관리 서비스를 쓴다.
 - **트랜잭션을 짧게**: 외부 API를 수백 번 부르는 일괄 처리는 `TransactionTemplate`으로 시설 하나씩 저장하고, 외부 호출은 트랜잭션 밖에서 한다. 하나의 `@Transactional`로 묶으면 중간에 실패했을 때 전부 롤백되고, 응답을 기다리는 동안 DB 커넥션을 붙잡는다.
+- **오류 응답: ProblemDetail** (작업 04): `spring.mvc.problemdetails.enabled: true`로 Spring MVC가 처리하는 오류를 표준 형식(RFC 9457, `application/problem+json`)으로 준다. 클라이언트가 오류 형식을 하나만 알면 되고, 스택이나 SQL 같은 내부 정보를 넣지 않는다.
+- **응답 전용 record** (작업 04): 엔티티를 그대로 JSON으로 내보내지 않고 `FacilityMapResponse` 같은 record만 내보낸다. 엔티티에 필드가 늘어도 실수로 공개되지 않는다. 그룹홈의 주소와 좌표처럼 **응답에 없어야 하는 값**이 있을 때 특히 중요하다.
+- **`@Transactional` 메서드를 다른 클래스로 나누기** (작업 04): 대표 지점 불러오기는 외부 호출(`AreaCenterLoader`)과 저장(`AreaCenterWriter`)을 나눴다. 같은 클래스 안에서 `@Transactional` 메서드를 부르면 프록시를 거치지 않아 트랜잭션이 걸리지 않는다.
 - **Lombok을 쓰지 않는다**: Java의 `record`로 DTO를 간결하게 만들 수 있다. 컴파일 과정에 끼어드는 라이브러리 없이 순수 Java로 작성해서 코드가 실제로 무엇을 하는지 드러나게 한다.
 
 ## 트레이드오프

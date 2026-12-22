@@ -71,8 +71,10 @@ bobohu/
 │           ├── domain/    # Facility, FacilityType, SourceReference, FacilityRepository
 │           ├── address/   # 주소 정리 (Sido, AddressNormalizer)
 │           ├── importer/  # 보건복지부 CSV 가져오기 (Reader, 유형 추정, Importer, Runner)
-│           └── geocoding/ # 좌표 변환 (AddressGeocoder, UtmkConverter, 일괄 Service, Runner)
-│               └── sgis/  # SGIS 인증·지오코딩 클라이언트, 성공 판단
+│           ├── geocoding/ # 좌표 변환 (AddressGeocoder, UtmkConverter, 일괄 Service, Runner)
+│           │   └── sgis/  # SGIS 인증·지오코딩·행정구역 단계 조회 클라이언트, 성공 판단
+│           ├── area/      # 행정구역 대표 지점 (AdministrativeArea, 불러오기, Runner)
+│           └── map/       # 지도용 조회 (공개 범위 규칙, Service, Controller, 응답 record)
 ├── android/           # Android 앱 (예정). applicationId: com.bobohu
 └── web/               # 웹 (예정)
 ```
@@ -124,10 +126,32 @@ sequenceDiagram
 
 - 연속 20곳이 실패하면 멈춘다. 키가 틀리면 바로 멈춘다.
 - 외부 서비스는 `AddressGeocoder` 인터페이스 뒤에 있어서 출처를 바꿔도 일괄 처리 코드는 그대로다.
-- 그룹홈 좌표도 저장하지만, **지도에는 대략적인 위치만** 보여준다 (작업 04에서 구현).
+- 그룹홈 좌표도 저장하지만, **지도에는 대략적인 위치만** 보여준다 (5.1).
 
-### 5.1 시설 정보 조회
-앱 → `GET /facilities?bounds=...` → 서버가 지도 화면 범위 안의 시설을 조회해서 응답 → 앱이 마커 표시
+### 5.1 시설 지도 조회 (구현, 작업 04)
+```mermaid
+sequenceDiagram
+    participant A as 앱
+    participant C as FacilityMapController
+    participant S as FacilityMapService
+    participant P as LocationDisclosurePolicy
+    participant D as DB
+    A->>C: GET /api/facilities/map (로그인 없이)
+    C->>S: map()
+    S->>D: 시설 전체, 행정구역 대표 지점 전체 [읽기 전용 트랜잭션]
+    loop 시설마다
+        S->>P: decide(유형)
+        P-->>S: EXACT (보육원, 자립지원시설) / AREA (그 밖)
+    end
+    S-->>C: facilities (정확한 위치) + areas (시·군·구 묶음, 시설 이름 목록)
+    C-->>A: JSON
+```
+- **`AREA` 시설의 좌표와 주소는 응답에 넣지 않는다.** 화면에서만 숨기면 API를 직접 불러서 볼 수 있기 때문이다. 묶음의 좌표는 행정구역 대표 지점이고 시설 좌표로 계산하지 않는다.
+- 시·군·구 대표 지점이 없으면(옛 이름, 세종) 시·도 단위로 묶는다.
+- 지도 범위로 나눠 주지 않고 한 번에 전부 준다. 지금 규모(826곳)에 충분하다. 시설이 크게 늘면 범위 조회를 검토한다.
+
+### 5.1.1 행정구역 대표 지점 불러오기 (구현, 작업 04)
+관리자가 실행하는 일괄 작업이다(`bobohu.area-center.run=true`). SGIS `addr/stage.json`으로 시·도 목록 1번, 시·도마다 시·군·구 목록 1번을 부르고(약 18번), UTM-K 좌표를 WGS84로 바꿔 `administrative_area`에 저장한다. 외부 호출을 모두 끝낸 뒤 한 트랜잭션으로 저장하므로, 도중에 실패하면 아무것도 바뀌지 않는다.
 
 ### 5.2 담당자 인증
 담당자 가입 → 시설 등록 요청 + 증빙 서류 업로드 → 관리자 승인 → 담당자 권한 부여 → 해당 시설 정보만 수정 가능
