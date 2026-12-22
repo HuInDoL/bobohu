@@ -1,8 +1,10 @@
 package com.bobohu.common.config;
 
+import jakarta.servlet.DispatcherType;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -26,6 +28,10 @@ public class SecurityConfig {
 		http
 			.authorizeHttpRequests(auth -> auth
 				.requestMatchers("/actuator/health").permitAll()
+				// 지도용 시설 조회. 읽기(GET)만 연다
+				.requestMatchers(HttpMethod.GET, "/api/facilities/map").permitAll()
+				// 허용한 요청에서 난 오류를 /error로 넘길 때, 그 오류 응답까지 막혀 403으로 바뀌지 않게 한다
+				.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
 				.anyRequest().denyAll())
 			.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 			// 쿠키 기반 인증을 쓰지 않는 REST API라 CSRF 토큰이 필요 없다. 인증 방식을 정할 때 다시 검토한다

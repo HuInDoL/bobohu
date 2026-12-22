@@ -3,6 +3,8 @@ package com.bobohu.facility.geocoding.sgis;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.function.Function;
+import java.util.function.ToIntFunction;
 
 import com.bobohu.facility.geocoding.GeocoderUnavailableException;
 import org.springframework.resilience.annotation.Retryable;
@@ -12,7 +14,7 @@ import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 
 /**
- * SGIS Open API의 인증과 지오코딩 호출.
+ * SGIS Open API의 인증과 호출(지오코딩, 행정구역 단계 조회).
  *
  * <p>토큰은 메모리에 두고 만료 1분 전에 새로 받는다(토큰은 4시간 유효). 그래도 인증 오류가 오면 한 번만 다시 인증한다.
  * 토큰은 쿼리 문자열로 보내므로 요청 URL을 로그에 남기지 않는다.
@@ -47,10 +49,26 @@ public class SgisClient {
 	@Retryable(includes = { ResourceAccessException.class, HttpServerErrorException.class }, maxRetries = 2,
 			delayString = "${bobohu.geocoding.sgis.retry-delay-millis:1000}", multiplier = 2)
 	public SgisResponses.Geocode geocode(String address) {
-		SgisResponses.Geocode response = requestGeocode(address, validToken());
-		if (response.errCd() == SgisResponses.UNAUTHORIZED) {
+		return withToken(token -> requestGeocode(address, token), SgisResponses.Geocode::errCd);
+	}
+
+	/**
+	 * 행정구역 단계 조회. {@code cd}가 null이면 시·도 목록, 시·도 코드(2자리)면 그 시·도의 시·군·구 목록을 준다.
+	 */
+	@Retryable(includes = { ResourceAccessException.class, HttpServerErrorException.class }, maxRetries = 2,
+			delayString = "${bobohu.geocoding.sgis.retry-delay-millis:1000}", multiplier = 2)
+	public SgisResponses.Stage stage(String cd) {
+		return withToken(token -> requestStage(cd, token), SgisResponses.Stage::errCd);
+	}
+
+	/**
+	 * 토큰을 붙여 부른다. 인증 오류가 오면 한 번만 다시 인증하고 다시 부른다.
+	 */
+	private <T> T withToken(Function<String, T> call, ToIntFunction<T> errCd) {
+		T response = call.apply(validToken());
+		if (response != null && errCd.applyAsInt(response) == SgisResponses.UNAUTHORIZED) {
 			invalidateToken();
-			response = requestGeocode(address, validToken());
+			response = call.apply(validToken());
 		}
 		return response;
 	}
@@ -63,6 +81,19 @@ public class SgisClient {
 				.build())
 			.retrieve()
 			.body(SgisResponses.Geocode.class);
+	}
+
+	private SgisResponses.Stage requestStage(String cd, String token) {
+		return restClient.get()
+			.uri(uri -> {
+				uri.path("/addr/stage.json").queryParam("accessToken", token);
+				if (cd != null) {
+					uri.queryParam("cd", cd);
+				}
+				return uri.build();
+			})
+			.retrieve()
+			.body(SgisResponses.Stage.class);
 	}
 
 	private synchronized String validToken() {

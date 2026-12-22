@@ -135,3 +135,16 @@
 - 신뢰 구조: 시설, 담당자, 아이, 숫자 대조, 돈, 현장, 사후의 여러 겹 확인. 원칙 2 보완 (볼 수 없는 것은 공개된 절차로 제3자가 확인)
 - 1:1 결연: 별칭, 아이 정보는 시설만 보관, 시설을 거친 편지와 만남
 - 수정: problem-definition.md(신뢰 구조, 원칙 2, 한계, 가설 H6·H7), features/dream-support.md(두 가지 방식, 1:1 결연), index.md
+
+## [2026-12-22] plan | 작업 04 지도용 시설 조회 API: 구현 계획
+- 추가: docs/work/04-facility-map-api/plan.md (공개 범위 규칙, 시·군·구 대표 지점, GET /api/facilities/map, 보안 테스트)
+
+## [2026-12-22] plan | 작업 04 피드백: 대략적인 시설의 이름 공개, 메인 콘텐츠 방향
+- 추가: docs/work/04-facility-map-api/feedback.md
+- 수정: docs/work/04-facility-map-api/plan.md (areas에 시설 목록, 보안 테스트 대상, 유형 미입력 보육원 문제)
+
+## [2026-12-22] feature | 작업 04 지도용 시설 조회 API 구현
+- GET /api/facilities/map: 보육원·자립지원시설은 정확한 위치, 그 밖은 시·군·구 묶음(이름은 있고 주소·좌표는 없음). 대표 지점은 SGIS addr/stage.json
+- 테스트 205개 통과 (새로 31). SGIS 실제 호출과 실제 데이터 확인은 키와 로컬 데이터가 없어 남음
+- 추가: work/04 implementation.md
+- 수정: architecture.md(저장소 구조, 5.1 지도 조회, 대표 지점 불러오기), data-model.md(administrative_area), features/orphanage-map.md, tech/spring-boot.md(ProblemDetail, 응답 전용 record, @Transactional 분리), tech/spring-security.md(메서드별 허용, ERROR 디스패치), tech/sgis.md(행정구역 단계 조회), index.md, server/README.md

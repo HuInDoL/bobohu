@@ -17,6 +17,8 @@
 - **설정 파일**: `server/src/main/java/com/bobohu/common/config/SecurityConfig.java`
 - **현재 설정 (뼈대)**
   - **기본값은 거부**: `/actuator/health`만 허용하고 나머지는 모두 `denyAll()`이다. API를 하나 만들 때마다 명시적으로 열어야 한다. 실수로 보호되지 않은 API가 생기는 것을 막는다.
+  - **경로와 메서드를 함께 연다** (작업 04): `requestMatchers(HttpMethod.GET, "/api/facilities/map")`처럼 메서드까지 적는다. 같은 경로의 POST, DELETE나 `/api/facilities/1` 같은 옆 경로는 계속 거부된다. `SecurityConfigTest`가 확인한다.
+  - **오류 디스패치 허용** (작업 04): 허용한 요청에서 오류가 나면 서블릿 컨테이너가 `/error`로 다시 보낸다(ERROR 디스패치). 이것까지 `denyAll()`에 걸리면 500 오류가 403으로 바뀌어 원인을 알기 어렵다. 그래서 `dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()`을 둔다. 밖에서 `/error`를 직접 부르는 요청은 보통 요청(REQUEST)이라 계속 거부된다.
   - **STATELESS**: 서버 세션을 만들지 않는다. 앱이 주 클라이언트라서 토큰 방식을 전제로 한다.
   - **CSRF, HTTP Basic, 로그인 폼 비활성화**: REST API 서버라 필요 없다. 인증 방식을 정할 때 CSRF는 다시 검토한다.
   - **웹 애플리케이션일 때만 적용** (`@ConditionalOnWebApplication`): CSV 가져오기처럼 웹 서버 없이 실행할 때는 웹 보안 설정이 필요 없고, 있으면 시작이 실패한다. `SecurityConfigTest`가 웹 실행에서 보안이 적용되는지 확인한다.
