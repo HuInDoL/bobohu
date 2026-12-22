@@ -130,3 +130,8 @@
 - 자립준비청년은 본인 동의로 직접 등록
 - 추가: features/dream-support.md
 - 수정: problem-definition.md(참여 방식), overview.md(로드맵 5단계), index.md
+
+## [2026-12-22] feature | 신뢰 구조와 1:1 결연 추가
+- 신뢰 구조: 시설, 담당자, 아이, 숫자 대조, 돈, 현장, 사후의 여러 겹 확인. 원칙 2 보완 (볼 수 없는 것은 공개된 절차로 제3자가 확인)
+- 1:1 결연: 별칭, 아이 정보는 시설만 보관, 시설을 거친 편지와 만남
+- 수정: problem-definition.md(신뢰 구조, 원칙 2, 한계, 가설 H6·H7), features/dream-support.md(두 가지 방식, 1:1 결연), index.md
