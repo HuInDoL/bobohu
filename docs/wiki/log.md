@@ -135,3 +135,6 @@
 - 신뢰 구조: 시설, 담당자, 아이, 숫자 대조, 돈, 현장, 사후의 여러 겹 확인. 원칙 2 보완 (볼 수 없는 것은 공개된 절차로 제3자가 확인)
 - 1:1 결연: 별칭, 아이 정보는 시설만 보관, 시설을 거친 편지와 만남
 - 수정: problem-definition.md(신뢰 구조, 원칙 2, 한계, 가설 H6·H7), features/dream-support.md(두 가지 방식, 1:1 결연), index.md
+
+## [2026-12-22] plan | 작업 04 지도용 시설 조회 API: 구현 계획
+- 추가: docs/work/04-facility-map-api/plan.md (공개 범위 규칙, 시·군·구 대표 지점, GET /api/facilities/map, 보안 테스트)
