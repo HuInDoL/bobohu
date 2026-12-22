@@ -119,3 +119,19 @@
 - 로컬 DB 826곳 중 성공 811, 확인 필요 6, 결과 없음 9. 다시 실행하면 9곳만 호출. 테스트 174개 통과
 - 추가: work/03 implementation.md, tech/sgis.md, tech/proj4j.md, 트러블슈팅 2건(네이버 지도 링크 중심 어긋남, 테스트 간 토큰 공유)
 - 수정: data-model.md(좌표 상태 컬럼과 제약), architecture.md(SGIS, 좌표 변환 흐름, URL 속 비밀), versions.md(Proj4J 1.5.0, RestClient 스타터), tech/spring-boot.md(RestClient, @Retryable, .env 읽기, 짧은 트랜잭션), tech/naver-maps.md(표시만), data-sources.md, overview.md, features/orphanage-map.md, troubleshooting/README.md, index.md
+
+## [2026-12-22] feature | 참여 방식과 시설 위치 공개 범위 결정
+- 참여 방식: 금전 후원, 물품 지원, 자원봉사. 시설에 연락 → 시설이 수락 → 수락된 사람에게만 주소 전달
+- 정확한 위치는 보육원, 자립지원시설만. 그룹홈, 일시보호, 유형 미입력은 시·군·구 단위로 묶어 표시
+- 수정: problem-definition.md, features/orphanage-map.md, features/facility-management.md, index.md
+
+## [2026-12-22] feature | 꿈 지원 기능 방향 결정
+- 아동은 인적사항 대신 시설이 "꿈 지원 요청"을 등록. 사적인 연락 통로는 만들지 않고 시설을 거치는 단계별 교류만 연다
+- 자립준비청년은 본인 동의로 직접 등록
+- 추가: features/dream-support.md
+- 수정: problem-definition.md(참여 방식), overview.md(로드맵 5단계), index.md
+
+## [2026-12-22] feature | 신뢰 구조와 1:1 결연 추가
+- 신뢰 구조: 시설, 담당자, 아이, 숫자 대조, 돈, 현장, 사후의 여러 겹 확인. 원칙 2 보완 (볼 수 없는 것은 공개된 절차로 제3자가 확인)
+- 1:1 결연: 별칭, 아이 정보는 시설만 보관, 시설을 거친 편지와 만남
+- 수정: problem-definition.md(신뢰 구조, 원칙 2, 한계, 가설 H6·H7), features/dream-support.md(두 가지 방식, 1:1 결연), index.md
